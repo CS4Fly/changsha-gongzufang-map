@@ -251,12 +251,12 @@ communities.forEach(function(c) {
     '</div>';
 
   var marker = L.circleMarker([c.lat, c.lng], {
-    radius: 10,
+    radius: 12,
     fillColor: color,
     color: '#fff',
-    weight: 2,
+    weight: 3,
     opacity: 1,
-    fillOpacity: 0.85
+    fillOpacity: 0.9
   }).addTo(map);
 
   marker.bindPopup(popup, { maxWidth: 240 });
