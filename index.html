@@ -9,7 +9,7 @@
 <style>
   * { margin: 0; padding: 0; box-sizing: border-box; }
   html, body { height: 100%; overflow: hidden; }
-  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; display: flex; flex-direction: column; }
 
   /* ===== Header ===== */
   #header {
@@ -137,30 +137,11 @@ var map = L.map('map', {
   attributionControl: true
 }).setView([28.22, 113.05], 11);
 
-// ===== 底图：高德卫星影像（唯一可用源）=====
-var gaodeSatLayer = L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}', {
-  subdomains: ['1', '2', '3', '4'],
-  attribution: '&copy; 高德地图',
+// ===== 底图：OpenStreetMap 基础瓦片 =====
+L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
+  attribution: '&copy; OpenStreetMap',
   maxZoom: 18
-});
-
-var tilesLoaded = false;
-
-// 加载状态指示
-var mapStatus = L.control({ position: 'topleft' });
-mapStatus.onAdd = function() {
-  this._div = L.DomUtil.create('div', 'map-status');
-  this._div.innerHTML = '<span class="loading-spinner"></span> 加载底图中…';
-  this._div.style.cssText = 'background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:6px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,0.15);';
-  return this._div;
-};
-mapStatus.addTo(map);
-
-gaodeSatLayer.once('tileload', function() {
-  tilesLoaded = true;
-  mapStatus._div.innerHTML = '底图：高德卫星影像';
-});
-gaodeSatLayer.addTo(map);
+}).addTo(map);
 
 // 缩放控件
 var zoomControl = L.control.zoom({ position: 'bottomright' });
