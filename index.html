@@ -137,7 +137,15 @@ var map = L.map('map', {
   attributionControl: true
 }).setView([28.22, 113.05], 11);
 
-// ===== 多源底图自动切换 =====
+// ===== 底图：高德卫星影像（唯一可用源）=====
+var gaodeSatLayer = L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}', {
+  subdomains: ['1', '2', '3', '4'],
+  attribution: '&copy; 高德地图',
+  maxZoom: 18
+});
+
+var tilesLoaded = false;
+
 // 加载状态指示
 var mapStatus = L.control({ position: 'topleft' });
 mapStatus.onAdd = function() {
@@ -148,57 +156,11 @@ mapStatus.onAdd = function() {
 };
 mapStatus.addTo(map);
 
-var tilesLoaded = false;
-
-// 源1: 高德（中文标注，国内首选）
-var gaodeLayer = L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
-  subdomains: ['1', '2', '3', '4'],
-  attribution: '&copy; 高德地图',
-  maxZoom: 18
+gaodeSatLayer.once('tileload', function() {
+  tilesLoaded = true;
+  mapStatus._div.innerHTML = '底图：高德卫星影像';
 });
-
-// 源2: CartoDB Voyager（全球CDN，兜底）
-var cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
-  subdomains: 'abcd',
-  attribution: '&copy; OpenStreetMap &copy; CARTO',
-  maxZoom: 18
-});
-
-// 源3: 天地图（中文标注，备选）
-var tiandituLayer = L.tileLayer('https://t{s}.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=174705aebfe28b61d1aec42b1a313c5b', {
-  subdomains: ['0', '1', '2', '3', '4', '5', '6', '7'],
-  attribution: '&copy; 天地图',
-  maxZoom: 18
-});
-
-var currentLayer = null;
-
-function tryLayer(layer, name) {
-  currentLayer = layer;
-  layer.addTo(map);
-  layer.once('tileload', function() {
-    if (!tilesLoaded) {
-      tilesLoaded = true;
-      mapStatus._div.innerHTML = '底图：' + name;
-    }
-  });
-}
-
-// 先加载高德，5秒后如果没有瓦片加载成功则切换
-tryLayer(gaodeLayer, '高德地图');
-setTimeout(function() {
-  if (!tilesLoaded) {
-    map.removeLayer(gaodeLayer);
-    tryLayer(cartoLayer, 'CartoDB');
-    // 再等5秒
-    setTimeout(function() {
-      if (!tilesLoaded) {
-        map.removeLayer(cartoLayer);
-        tryLayer(tiandituLayer, '天地图');
-      }
-    }, 5000);
-  }
-}, 5000);
+gaodeSatLayer.addTo(map);
 
 // 缩放控件
 var zoomControl = L.control.zoom({ position: 'bottomright' });
