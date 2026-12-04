@@ -46,7 +46,6 @@
   .popup-units { margin-top: 4px; padding: 4px 10px; background: #fff3e0; border-radius: 6px; font-size: 12px; color: #e65100; }
   .popup-nav { display: block; margin-top: 8px; padding: 8px 0; background: #2980b9; color: white; text-align: center; border-radius: 6px; font-size: 13px; text-decoration: none; font-weight: 500; }
   .popup-nav:active { background: #1a5276; }
-  .loading-tip { position: absolute; top: 50%; left: 50%; transform: translate(-50%, -50%); z-index: 99; color: #999; font-size: 14px; }
   @media (max-width: 768px) {
     #header { padding: 10px 12px; }
     #header h1 { font-size: 16px; }
@@ -61,13 +60,12 @@
 <div id="header">
   <div>
     <h1>长沙市公租房分布地图</h1>
-    <div class="subtitle">高德地图 JS API | 坐标由地理编码精确获取</div>
+    <div class="subtitle">高德地图 JS API | 坐标由地理编码精确获取并固化</div>
   </div>
   <div class="badge">35个小区 · 6区县</div>
 </div>
 
 <div id="map-container"></div>
-<div class="loading-tip" id="loadingTip">正在通过地理编码获取坐标…</div>
 
 <div class="legend-panel" id="legendPanel">
   <div class="legend-header" onclick="toggleLegend()">
@@ -109,78 +107,44 @@ var districtColors = {
 };
 
 var communities = [
-  { name: '粟塘小区', district: '雨花区', addr: '长沙市雨花区时代阳光大道东延长线', nonElev: 6, elev: 8 },
-  { name: '万家园', district: '雨花区', addr: '长沙市雨花区仙岭路与桃花塅路交叉口', nonElev: 10 },
-  { name: '天凯东苑', district: '雨花区', addr: '长沙市雨花区雨花亭', nonElev: 10 },
-  { name: '凤凰苑', district: '雨花区', addr: '长沙市雨花区香樟东路官寺冲路189号', nonElev: 8, elev: 10 },
-  { name: '凤凰佳园', district: '雨花区', addr: '长沙市雨花区香樟东路189号', nonElev: 10 },
-  { name: '鄱阳小区', district: '雨花区', addr: '长沙市雨花区汇金路199号', nonElev: 8 },
-  { name: '天悦鑫苑', district: '天心区', addr: '长沙市天心区', nonElev: 12 },
-  { name: '天凯南苑', district: '天心区', addr: '长沙市天心区', nonElev: 10 },
-  { name: '福润园', district: '开福区', addr: '长沙市开福区浏阳河路91号', nonElev: 12 },
-  { name: '福泽园', district: '开福区', addr: '长沙市开福区陡岭路20号', nonElev: 12 },
-  { name: '楠熙筱苑', district: '开福区', addr: '长沙市开福区青竹湖79号', nonElev: 8 },
-  { name: '合鑫苑', district: '芙蓉区', addr: '长沙市芙蓉区人民东路泉坝路', nonElev: 8 },
-  { name: '谷山庭苑', district: '岳麓区', addr: '长沙市岳麓区岳华路1200号', nonElev: 10 },
-  { name: '山水新苑', district: '岳麓区', addr: '长沙市岳麓区含光路西二环二段419号', nonElev: 8, elev: 10 },
-  { name: '诚兴园', district: '岳麓区', addr: '长沙市岳麓区望岳路299号', nonElev: 8, elev: 10 },
-  { name: '广厦新苑', district: '岳麓区', addr: '长沙市岳麓区南园路159号', nonElev: 8 },
-  { name: '好家园', district: '岳麓区', addr: '长沙市岳麓区银盆北路682号', nonElev: 10 },
-  { name: '谷山乐园', district: '岳麓区', addr: '长沙市岳麓区观沙岭街道银杉路619号', nonElev: 8, elev: 10 },
-  { name: '新诚小区', district: '岳麓区', addr: '长沙市岳麓区岳华路1199号', nonElev: 8 },
-  { name: '锦和园', district: '岳麓区', addr: '长沙市岳麓区麓云路120号', nonElev: 8, elev: 10 },
-  { name: '桔洲新苑', district: '岳麓区', addr: '长沙市岳麓区东方红中路392号', nonElev: 8 },
-  { name: '金溪公寓', district: '岳麓区', addr: '长沙市岳麓区梅溪湖板块麓云路', nonElev: 10 },
-  { name: '金麓西岸·和苑', district: '岳麓区', addr: '长沙市岳麓区银杉路与佑母塘路交汇处', nonElev: 8 },
-  { name: '八方F2栋', district: '岳麓区', addr: '长沙市岳麓区八方小区', nonElev: 10 },
-  { name: '湘绣苑', district: '长沙县', addr: '长沙市长沙县湘龙街道滨湖西路12号', nonElev: 4, units: '1516套' },
-  { name: '盛地领航城', district: '长沙县', addr: '长沙市长沙县空港城大元路89号', nonElev: 6 },
-  { name: '紫华郡', district: '长沙县', addr: '长沙市长沙县远大三路388号', nonElev: 6 },
-  { name: '英萃园员工小区', district: '长沙县', addr: '长沙市长沙经开区漓湘东路266号', rentMode: 'perRoom', units: '一期2198套+二期3640套' },
-  { name: '板桥公租房', district: '长沙县', addr: '长沙市长沙经开区漓湘西路22号', units: '1408套' },
-  { name: '榔梨公租房', district: '长沙县', addr: '长沙市长沙经开区东十线阳光路', },
-  { name: '干杉公租房', district: '长沙县', addr: '长沙市长沙经开区干杉镇龙峰大道', },
-  { name: '幸福家园', district: '长沙县', addr: '长沙市长沙县长龙街道开元东路1307号', },
-  { name: '时代星城', district: '长沙县', addr: '长沙市长沙经开区漓湘西路25号', },
-  { name: '湘瑞家园', district: '长沙县', addr: '长沙市长沙县湘龙街道湘龙家园', },
-  { name: '水渡家园', district: '长沙县', addr: '长沙市长沙县湘龙街道滨湖西路', }
+  { name: '粟塘小区', district: '雨花区', lat: 28.096274, lng: 113.037474, addr: '长沙市雨花区时代阳光大道东延长线', nonElev: 6, elev: 8 },
+  { name: '万家园', district: '雨花区', lat: 28.089705, lng: 113.030563, addr: '长沙市雨花区仙岭路与桃花塅路交叉口', nonElev: 10 },
+  { name: '天凯东苑', district: '雨花区', lat: 28.141963, lng: 113.005175, addr: '长沙市雨花区雨花亭', nonElev: 10 },
+  { name: '凤凰苑', district: '雨花区', lat: 28.136390, lng: 113.047981, addr: '长沙市雨花区香樟东路官寺冲路189号', nonElev: 8, elev: 10 },
+  { name: '凤凰佳园', district: '雨花区', lat: 28.130010, lng: 113.047566, addr: '长沙市雨花区香樟东路189号', nonElev: 10 },
+  { name: '鄱阳小区', district: '雨花区', lat: 28.084169, lng: 113.017700, addr: '长沙市雨花区汇金路199号', nonElev: 8 },
+  { name: '天悦鑫苑', district: '天心区', lat: 28.114544, lng: 112.989780, addr: '长沙市天心区', nonElev: 12 },
+  { name: '天凯南苑', district: '天心区', lat: 28.114544, lng: 112.989780, addr: '长沙市天心区', nonElev: 10 },
+  { name: '福润园', district: '开福区', lat: 28.227993, lng: 113.009366, addr: '长沙市开福区浏阳河路91号', nonElev: 12 },
+  { name: '福泽园', district: '开福区', lat: 28.231354, lng: 112.995961, addr: '长沙市开福区陡岭路20号', nonElev: 12 },
+  { name: '楠熙筱苑', district: '开福区', lat: 28.363864, lng: 112.955878, addr: '长沙市开福区青竹湖79号', nonElev: 8 },
+  { name: '合鑫苑', district: '芙蓉区', lat: 28.196945, lng: 113.094738, addr: '长沙市芙蓉区人民东路泉坝路', nonElev: 8 },
+  { name: '谷山庭苑', district: '岳麓区', lat: 28.235013, lng: 112.947345, addr: '长沙市岳麓区岳华路1200号', nonElev: 10 },
+  { name: '山水新苑', district: '岳麓区', lat: 28.199817, lng: 112.919364, addr: '长沙市岳麓区含光路西二环二段419号', nonElev: 8, elev: 10 },
+  { name: '诚兴园', district: '岳麓区', lat: 28.227697, lng: 112.921408, addr: '长沙市岳麓区望岳路299号', nonElev: 8, elev: 10 },
+  { name: '广厦新苑', district: '岳麓区', lat: 28.207369, lng: 112.911210, addr: '长沙市岳麓区南园路159号', nonElev: 8 },
+  { name: '好家园', district: '岳麓区', lat: 28.259531, lng: 112.955970, addr: '长沙市岳麓区银盆北路682号', nonElev: 10 },
+  { name: '谷山乐园', district: '岳麓区', lat: 28.252911, lng: 112.948180, addr: '长沙市岳麓区观沙岭街道银杉路619号', nonElev: 8, elev: 10 },
+  { name: '新诚小区', district: '岳麓区', lat: 28.260309, lng: 112.948029, addr: '长沙市岳麓区岳华路1199号', nonElev: 8 },
+  { name: '锦和园', district: '岳麓区', lat: 28.208177, lng: 112.880911, addr: '长沙市岳麓区麓云路120号', nonElev: 8, elev: 10 },
+  { name: '桔洲新苑', district: '岳麓区', lat: 28.217095, lng: 112.864124, addr: '长沙市岳麓区东方红中路392号', nonElev: 8 },
+  { name: '金溪公寓', district: '岳麓区', lat: 28.201501, lng: 112.884062, addr: '长沙市岳麓区梅溪湖板块麓云路', nonElev: 10 },
+  { name: '金麓西岸·和苑', district: '岳麓区', lat: 28.246171, lng: 112.953310, addr: '长沙市岳麓区银杉路与佑母塘路交汇处', nonElev: 8 },
+  { name: '八方F2栋', district: '岳麓区', lat: 28.238835, lng: 112.942073, addr: '长沙市岳麓区八方小区', nonElev: 10 },
+  { name: '湘绣苑', district: '长沙县', lat: 28.271878, lng: 113.072338, addr: '长沙市长沙县湘龙街道滨湖西路12号', nonElev: 4, units: '1516套' },
+  { name: '盛地领航城', district: '长沙县', lat: 28.197632, lng: 113.212235, addr: '长沙市长沙县空港城大元路89号', nonElev: 6 },
+  { name: '紫华郡', district: '长沙县', lat: 28.227024, lng: 113.164789, addr: '长沙市长沙县远大三路388号', nonElev: 6 },
+  { name: '英萃园员工小区', district: '长沙县', lat: 28.229214, lng: 113.158418, addr: '长沙市长沙经开区漓湘东路266号', units: '一期2198套+二期3640套', rentMode: 'perRoom' },
+  { name: '板桥公租房', district: '长沙县', lat: 28.222815, lng: 113.082623, addr: '长沙市长沙经开区漓湘西路22号', units: '1408套' },
+  { name: '榔梨公租房', district: '长沙县', lat: 28.248046, lng: 113.137651, addr: '长沙市长沙经开区东十线阳光路' },
+  { name: '干杉公租房', district: '长沙县', lat: 28.172510, lng: 113.191312, addr: '长沙市长沙经开区干杉镇龙峰大道' },
+  { name: '幸福家园', district: '长沙县', lat: 28.247191, lng: 113.162572, addr: '长沙市长沙县长龙街道开元东路1307号' },
+  { name: '时代星城', district: '长沙县', lat: 28.224930, lng: 113.081895, addr: '长沙市长沙经开区漓湘西路25号' },
+  { name: '湘瑞家园', district: '长沙县', lat: 28.264645, lng: 113.068081, addr: '长沙市长沙县湘龙街道湘龙家园' },
+  { name: '水渡家园', district: '长沙县', lat: 28.269948, lng: 113.065954, addr: '长沙市长沙县湘龙街道滨湖西路' }
 ];
 
-var markers = [];
-var geocodedCount = 0;
-
-AMap.plugin('AMap.Geocoder', function() {
-  var geocoder = new AMap.Geocoder({ city: '长沙' });
-  communities.forEach(function(c) {
-    geocoder.getLocation(c.addr, function(status, result) {
-      if (status === 'complete' && result.geocodes && result.geocodes.length > 0) {
-        var loc = result.geocodes[0].location;
-        c.lng = loc.lng;
-        c.lat = loc.lat;
-        addMarker(c);
-      } else {
-        // 地理编码失败，用小区名搜索
-        AMap.plugin('AMap.PlaceSearch', function() {
-          var placeSearch = new AMap.PlaceSearch({ city: '长沙', pageSize: 1 });
-          placeSearch.search(c.name, function(s, r) {
-            if (s === 'complete' && r.poiList && r.poiList.pois.length > 0) {
-              c.lng = r.poiList.pois[0].location.lng;
-              c.lat = r.poiList.pois[0].location.lat;
-              addMarker(c);
-            }
-          });
-        });
-      }
-      geocodedCount++;
-      if (geocodedCount >= communities.length) {
-        document.getElementById('loadingTip').style.display = 'none';
-        map.setFitView();
-      }
-    });
-  });
-});
-
-function buildPopup(c) {
+communities.forEach(function(c) {
   var color = districtColors[c.district];
   var rentHtml = '', monthlyHtml = '', unitsHtml = '';
   if (c.rentMode === 'perRoom') {
@@ -197,16 +161,12 @@ function buildPopup(c) {
   }
   if (c.units) unitsHtml = '<div class="popup-units">房源：' + c.units + '</div>';
   var navUrl = 'https://uri.amap.com/navigation?to=' + c.lng + ',' + c.lat + ',' + encodeURIComponent(c.name) + '&mode=car';
-  return '<div>' +
+  var content = '<div>' +
     '<div class="popup-title">' + c.name + '</div>' +
     '<span class="popup-district" style="background:' + color + '">' + c.district + '</span>' +
     rentHtml + '<div class="popup-address">' + c.addr + '</div>' + monthlyHtml + unitsHtml +
-    '<a class="popup-nav" href="' + navUrl + '" target="_blank">高德导航前往</a>' +
-    '</div>';
-}
+    '<a class="popup-nav" href="' + navUrl + '" target="_blank">高德导航前往</a></div>';
 
-function addMarker(c) {
-  var color = districtColors[c.district];
   var marker = new AMap.Marker({
     position: [c.lng, c.lat],
     map: map,
@@ -214,14 +174,12 @@ function addMarker(c) {
     offset: new AMap.Pixel(-10, -10)
   });
   marker.on('click', function() {
-    var infoWindow = new AMap.InfoWindow({
-      content: buildPopup(c),
-      offset: new AMap.Pixel(0, -20)
-    });
+    var infoWindow = new AMap.InfoWindow({ content: content, offset: new AMap.Pixel(0, -20) });
     infoWindow.open(map, marker.getPosition());
   });
-  markers.push(marker);
-}
+});
+
+map.setFitView();
 
 function toggleLegend() {
   var panel = document.getElementById('legendPanel');
