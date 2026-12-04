@@ -1,0 +1,219 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>长沙市公租房分布地图</title>
+<link rel="stylesheet" href="https://unpkg.com/leaflet@1.9.4/dist/leaflet.css" />
+<script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
+<style>
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+  body { font-family: "Microsoft YaHei", "PingFang SC", sans-serif; background: #f0f2f5; }
+  #header {
+    background: linear-gradient(135deg, #1a5276 0%, #2980b9 100%);
+    color: white; padding: 18px 24px; display: flex; align-items: center; justify-content: space-between;
+    box-shadow: 0 2px 8px rgba(0,0,0,0.15);
+  }
+  #header h1 { font-size: 22px; font-weight: 600; letter-spacing: 1px; }
+  #header .subtitle { font-size: 13px; opacity: 0.85; margin-top: 4px; }
+  #header .badge {
+    background: rgba(255,255,255,0.2); padding: 4px 12px; border-radius: 12px; font-size: 12px;
+  }
+  #map { height: calc(100vh - 70px); width: 100%; }
+  .legend {
+    position: absolute; bottom: 30px; right: 16px; z-index: 1000;
+    background: white; border-radius: 8px; padding: 14px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15); font-size: 13px;
+  }
+  .legend h3 { font-size: 14px; margin-bottom: 10px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+  .legend-item { display: flex; align-items: center; margin-bottom: 6px; }
+  .legend-dot { width: 14px; height: 14px; border-radius: 50%; margin-right: 8px; flex-shrink: 0; }
+  .rent-legend {
+    position: absolute; bottom: 30px; left: 16px; z-index: 1000;
+    background: white; border-radius: 8px; padding: 14px 18px;
+    box-shadow: 0 2px 12px rgba(0,0,0,0.15); font-size: 13px;
+  }
+  .rent-legend h3 { font-size: 14px; margin-bottom: 10px; color: #333; border-bottom: 1px solid #eee; padding-bottom: 6px; }
+  .rent-bar { height: 12px; border-radius: 6px; background: linear-gradient(to right, #27ae60, #f39c12, #e74c3c); margin: 8px 0; }
+  .rent-labels { display: flex; justify-content: space-between; font-size: 11px; color: #666; }
+  .leaflet-popup-content-wrapper { border-radius: 8px; }
+  .leaflet-popup-content { font-size: 13px; line-height: 1.6; }
+  .popup-title { font-weight: 600; font-size: 15px; margin-bottom: 6px; }
+  .popup-district { display: inline-block; padding: 2px 8px; border-radius: 4px; font-size: 11px; color: white; margin-bottom: 6px; }
+  .popup-rent { margin: 6px 0; padding: 6px 10px; background: #f8f9fa; border-radius: 6px; }
+  .popup-rent strong { color: #e74c3c; font-size: 16px; }
+  .popup-address { color: #666; font-size: 12px; margin-top: 4px; }
+  .popup-monthly { margin-top: 6px; padding: 6px 10px; background: #eaf7ea; border-radius: 6px; font-size: 12px; color: #27ae60; }
+  .popup-units { margin-top: 4px; padding: 4px 10px; background: #fff3e0; border-radius: 6px; font-size: 12px; color: #e65100; }
+</style>
+</head>
+<body>
+
+<div id="header">
+  <div>
+    <h1>长沙市公租房分布地图</h1>
+    <div class="subtitle">内五区数据来源：长发改价调〔2023〕118号 | 长沙县数据来源：长沙县住建局</div>
+  </div>
+  <div class="badge">共35个小区 · 6个区县</div>
+</div>
+
+<div id="map"></div>
+
+<div class="legend">
+  <h3>行政区图例</h3>
+  <div class="legend-item"><div class="legend-dot" style="background:#2980b9"></div>岳麓区（11个）</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#e74c3c"></div>雨花区（6个）</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#27ae60"></div>开福区（3个）</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#8e44ad"></div>天心区（2个）</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#f39c12"></div>芙蓉区（1个）</div>
+  <div class="legend-item"><div class="legend-dot" style="background:#16a085"></div>长沙县（12个）</div>
+</div>
+
+<div class="rent-legend">
+  <h3>租金标准（元/㎡·月）</h3>
+  <div class="rent-bar"></div>
+  <div class="rent-labels"><span>4（最低）</span><span>6</span><span>8</span><span>10</span><span>12（最高）</span></div>
+  <div style="margin-top:8px;font-size:11px;color:#888;">政府定价，非电梯/电梯分档；长沙县部分按套计价</div>
+</div>
+
+<script>
+var map = L.map('map').setView([28.22, 112.98], 11);
+
+// 高德地图瓦片（国内可正常加载）
+L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+  subdomains: ['1', '2', '3', '4'],
+  attribution: '&copy; 高德地图',
+  maxZoom: 18
+}).addTo(map);
+
+var districtColors = {
+  '岳麓区': '#2980b9',
+  '雨花区': '#e74c3c',
+  '开福区': '#27ae60',
+  '天心区': '#8e44ad',
+  '芙蓉区': '#f39c12',
+  '长沙县': '#16a085'
+};
+
+var communities = [
+  // ===== 雨花区 =====
+  { name: '粟塘小区', district: '雨花区', lat: 28.130, lng: 113.048, nonElev: 6, elev: 8, addr: '雨花区时代阳光大道东延长线' },
+  { name: '万家园', district: '雨花区', lat: 28.135, lng: 113.035, nonElev: 10, elev: null, addr: '雨花区仙岭路与桃花塅路交叉口' },
+  { name: '天凯东苑', district: '雨花区', lat: 28.140, lng: 113.015, nonElev: 10, elev: null, addr: '雨花区雨花亭' },
+  { name: '凤凰苑', district: '雨花区', lat: 28.128, lng: 113.022, nonElev: 8, elev: 10, addr: '雨花区香樟东路官寺冲路189号' },
+  { name: '凤凰佳园', district: '雨花区', lat: 28.126, lng: 113.020, nonElev: 10, elev: null, addr: '雨花区香樟东路189号' },
+  { name: '鄱阳小区', district: '雨花区', lat: 28.125, lng: 113.028, nonElev: 8, elev: null, addr: '雨花区汇金路199号' },
+  // ===== 天心区 =====
+  { name: '天悦鑫苑', district: '天心区', lat: 28.115, lng: 112.978, nonElev: 12, elev: null, addr: '天心区' },
+  { name: '天凯南苑', district: '天心区', lat: 28.118, lng: 112.982, nonElev: 10, elev: null, addr: '天心区' },
+  // ===== 开福区 =====
+  { name: '福润园', district: '开福区', lat: 28.218, lng: 113.012, nonElev: 12, elev: null, addr: '开福区浏阳河路91号' },
+  { name: '福泽园', district: '开福区', lat: 28.225, lng: 112.998, nonElev: 12, elev: null, addr: '开福区陡岭路20号' },
+  { name: '楠熙筱苑', district: '开福区', lat: 28.310, lng: 113.075, nonElev: 8, elev: null, addr: '开福区青竹湖79号' },
+  // ===== 芙蓉区 =====
+  { name: '合鑫苑', district: '芙蓉区', lat: 28.175, lng: 113.055, nonElev: 8, elev: null, addr: '芙蓉区人民东路泉坝路' },
+  // ===== 岳麓区 =====
+  { name: '谷山庭苑', district: '岳麓区', lat: 28.233, lng: 112.956, nonElev: 10, elev: null, addr: '岳麓区岳华路1200号' },
+  { name: '山水新苑', district: '岳麓区', lat: 28.220, lng: 112.912, nonElev: 8, elev: 10, addr: '岳麓区含光路西二环二段419号' },
+  { name: '诚兴园', district: '岳麓区', lat: 28.225, lng: 112.918, nonElev: 8, elev: 10, addr: '岳麓区望岳路299号' },
+  { name: '广厦新苑', district: '岳麓区', lat: 28.218, lng: 112.905, nonElev: 8, elev: null, addr: '岳麓区南园路159号' },
+  { name: '好家园', district: '岳麓区', lat: 28.235, lng: 112.942, nonElev: 10, elev: null, addr: '岳麓区银盆北路682号' },
+  { name: '谷山乐园', district: '岳麓区', lat: 28.228, lng: 112.935, nonElev: 8, elev: 10, addr: '岳麓区观沙岭街道银杉路619号' },
+  { name: '新诚小区', district: '岳麓区', lat: 28.232, lng: 112.955, nonElev: 8, elev: null, addr: '岳麓区岳华路1199号' },
+  { name: '锦和园', district: '岳麓区', lat: 28.205, lng: 112.885, nonElev: 8, elev: 10, addr: '岳麓区麓云路120号' },
+  { name: '桔洲新苑', district: '岳麓区', lat: 28.210, lng: 112.890, nonElev: 8, elev: null, addr: '岳麓区东方红中路392号' },
+  { name: '金溪公寓', district: '岳麓区', lat: 28.196, lng: 112.886, nonElev: 10, elev: null, addr: '岳麓区梅溪湖板块（距地铁2号线麓云路站700米）' },
+  { name: '金麓西岸·和苑', district: '岳麓区', lat: 28.230, lng: 112.938, nonElev: 8, elev: null, addr: '岳麓区银杉路与佑母塘路交汇处东北角' },
+  { name: '八方F2栋', district: '岳麓区', lat: 28.240, lng: 112.948, nonElev: 10, elev: null, addr: '岳麓区八方小区' },
+  // ===== 长沙县 =====
+  { name: '湘绣苑', district: '长沙县', lat: 28.255, lng: 113.075, nonElev: 4, elev: null, addr: '长沙县湘龙街道滨湖西路12号', units: '1516套' },
+  { name: '盛地领航城', district: '长沙县', lat: 28.225, lng: 113.130, nonElev: 6, elev: null, addr: '长沙县临空北路与大元路交叉口', units: '' },
+  { name: '紫华郡', district: '长沙县', lat: 28.248, lng: 113.065, nonElev: 6, elev: null, addr: '长沙县远大三路388号', units: '' },
+  { name: '英萃园员工小区', district: '长沙县', lat: 28.195, lng: 113.155, nonElev: null, elev: null, addr: '长沙经开区漓湘东路以南，长株高速以东', units: '一期2198套+二期3640套', rentMode: 'perRoom' },
+  { name: '板桥公租房', district: '长沙县', lat: 28.218, lng: 113.110, nonElev: null, elev: null, addr: '长沙县漓湘西路22号', units: '' },
+  { name: '榔梨公租房', district: '长沙县', lat: 28.228, lng: 113.128, nonElev: null, elev: null, addr: '长沙县东十路二三环之间', units: '' },
+  { name: '干杉公租房', district: '长沙县', lat: 28.175, lng: 113.175, nonElev: null, elev: null, addr: '长沙经开区干杉镇龙峰大道以东', units: '' },
+  { name: '幸福家园', district: '长沙县', lat: 28.260, lng: 113.072, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
+  { name: '时代星城', district: '长沙县', lat: 28.265, lng: 113.078, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
+  { name: '湘瑞家园', district: '长沙县', lat: 28.250, lng: 113.068, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
+  { name: '水渡家园', district: '长沙县', lat: 28.240, lng: 113.060, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' }
+];
+
+communities.forEach(function(c) {
+  var color = districtColors[c.district];
+  var rentHtml = '';
+  var monthlyHtml = '';
+  var unitsHtml = '';
+
+  if (c.rentMode === 'perRoom') {
+    rentHtml = '<div class="popup-rent">租金标准：<strong>900-1000</strong> 元/套·月（含家具电器、物业费）<br>多层四人间约47㎡；小高层双人间约49㎡</div>';
+    monthlyHtml = '<div class="popup-monthly">参考月租：约 900 - 1000 元/月/套</div>';
+  } else if (c.nonElev !== null) {
+    rentHtml = '<div class="popup-rent">租金标准：<strong>' + c.nonElev + '</strong> 元/㎡·月';
+    if (c.elev) rentHtml += '（电梯 <strong>' + c.elev + '</strong>）';
+    rentHtml += '</div>';
+    var area = c.nonElev <= 6 ? 40 : (c.nonElev <= 8 ? 45 : 50);
+    monthlyHtml = '<div class="popup-monthly">参考月租：约 ' + (c.nonElev * area) + ' - ' + (c.nonElev * area * 1.5) + ' 元/月（按' + area + '-' + Math.round(area * 1.5) + '㎡估算）</div>';
+  } else {
+    rentHtml = '<div class="popup-rent">租金标准：详见小区物业或长沙县住建局</div>';
+  }
+
+  if (c.units) {
+    unitsHtml = '<div class="popup-units">房源：' + c.units + '</div>';
+  }
+
+  var popup = '<div>' +
+    '<div class="popup-title">' + c.name + '</div>' +
+    '<span class="popup-district" style="background:' + color + '">' + c.district + '</span>' +
+    rentHtml +
+    '<div class="popup-address">' + c.addr + '</div>' +
+    monthlyHtml +
+    unitsHtml +
+    '</div>';
+
+  var marker = L.circleMarker([c.lat, c.lng], {
+    radius: 10,
+    fillColor: color,
+    color: '#fff',
+    weight: 2,
+    opacity: 1,
+    fillOpacity: 0.85
+  }).addTo(map);
+
+  marker.bindPopup(popup, { maxWidth: 300 });
+  marker.bindTooltip(c.name, { direction: 'top', offset: [0, -10] });
+});
+
+// Add district labels
+var districtLabels = [
+  { name: '岳麓区', lat: 28.20, lng: 112.90, color: '#2980b9' },
+  { name: '开福区', lat: 28.25, lng: 113.02, color: '#27ae60' },
+  { name: '芙蓉区', lat: 28.17, lng: 113.06, color: '#f39c12' },
+  { name: '天心区', lat: 28.10, lng: 112.98, color: '#8e44ad' },
+  { name: '雨花区', lat: 28.13, lng: 113.05, color: '#e74c3c' },
+  { name: '长沙县', lat: 28.27, lng: 113.10, color: '#16a085' }
+];
+
+districtLabels.forEach(function(d) {
+  L.marker([d.lat, d.lng], {
+    icon: L.divIcon({
+      className: '',
+      html: '<div style="font-size:16px;font-weight:700;color:' + d.color + ';text-shadow:0 0 4px #fff,0 0 4px #fff,0 0 4px #fff;white-space:nowrap;">' + d.name + '</div>',
+      iconSize: [60, 20],
+      iconAnchor: [30, 10]
+    })
+  }).addTo(map);
+});
+
+// Add Xiangjiang River label
+L.marker([28.19, 112.97], {
+  icon: L.divIcon({
+    className: '',
+    html: '<div style="font-size:12px;color:#5dade2;transform:rotate(-90deg);white-space:nowrap;text-shadow:0 0 3px #fff;">湘  江</div>',
+    iconSize: [20, 80],
+    iconAnchor: [10, 40]
+  })
+}).addTo(map);
+</script>
+</body>
+</html>
