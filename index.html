@@ -25,7 +25,7 @@
   }
 
   /* ===== Map ===== */
-  #map { flex: 1; width: 100%; min-height: 0; }
+  #map { flex: 1; width: 100%; min-height: 0; height: calc(100vh - 56px) !important; }
 
   /* ===== Unified Legend Panel (adaptive) ===== */
   .legend-panel {
@@ -137,11 +137,34 @@ var map = L.map('map', {
   attributionControl: true
 }).setView([28.22, 113.05], 11);
 
-// ===== 底图：OpenStreetMap 基础瓦片 =====
-L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-  attribution: '&copy; OpenStreetMap',
-  maxZoom: 18
-}).addTo(map);
+// ===== 底图：高德地图瓦片 =====
+// 矢量底图（中文标注）
+var gaodeVec = L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
+  subdomains: ['1', '2', '3', '4'],
+  attribution: '&copy; 高德地图',
+  maxZoom: 18,
+  tileSize: 256
+});
+
+// 卫星影像底图
+var gaodeSat = L.tileLayer('https://webst0{s}.is.autonavi.com/appmaptile?style=6&x={x}&y={y}&z={z}', {
+  subdomains: ['1', '2', '3', '4'],
+  attribution: '&copy; 高德地图',
+  maxZoom: 18,
+  tileSize: 256
+});
+
+// 先用矢量底图，8秒后如果没加载成功则切卫星
+var baseLoaded = false;
+gaodeVec.once('tileload', function() { baseLoaded = true; });
+gaodeVec.addTo(map);
+
+setTimeout(function() {
+  if (!baseLoaded) {
+    map.removeLayer(gaodeVec);
+    gaodeSat.addTo(map);
+  }
+}, 8000);
 
 // 缩放控件
 var zoomControl = L.control.zoom({ position: 'bottomright' });
