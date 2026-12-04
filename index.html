@@ -126,7 +126,7 @@
 var map = L.map('map', {
   zoomControl: false,
   attributionControl: true
-}).setView([28.22, 112.98], 11);
+}).setView([28.22, 113.05], 11);
 
 // 高德地图瓦片 - 备用源
 var gaodeLayer = L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
@@ -187,17 +187,17 @@ var communities = [
   { name: '金溪公寓', district: '岳麓区', lat: 28.196, lng: 112.886, nonElev: 10, elev: null, addr: '岳麓区梅溪湖板块（距地铁2号线麓云路站700米）' },
   { name: '金麓西岸·和苑', district: '岳麓区', lat: 28.230, lng: 112.938, nonElev: 8, elev: null, addr: '岳麓区银杉路与佑母塘路交汇处东北角' },
   { name: '八方F2栋', district: '岳麓区', lat: 28.240, lng: 112.948, nonElev: 10, elev: null, addr: '岳麓区八方小区' },
-  { name: '湘绣苑', district: '长沙县', lat: 28.255, lng: 113.075, nonElev: 4, elev: null, addr: '长沙县湘龙街道滨湖西路12号', units: '1516套' },
-  { name: '盛地领航城', district: '长沙县', lat: 28.225, lng: 113.130, nonElev: 6, elev: null, addr: '长沙县临空北路与大元路交叉口', units: '' },
-  { name: '紫华郡', district: '长沙县', lat: 28.248, lng: 113.065, nonElev: 6, elev: null, addr: '长沙县远大三路388号', units: '' },
-  { name: '英萃园员工小区', district: '长沙县', lat: 28.195, lng: 113.155, nonElev: null, elev: null, addr: '长沙经开区漓湘东路以南，长株高速以东', units: '一期2198套+二期3640套', rentMode: 'perRoom' },
-  { name: '板桥公租房', district: '长沙县', lat: 28.218, lng: 113.110, nonElev: null, elev: null, addr: '长沙县漓湘西路22号', units: '' },
-  { name: '榔梨公租房', district: '长沙县', lat: 28.228, lng: 113.128, nonElev: null, elev: null, addr: '长沙县东十路二三环之间', units: '' },
-  { name: '干杉公租房', district: '长沙县', lat: 28.175, lng: 113.175, nonElev: null, elev: null, addr: '长沙经开区干杉镇龙峰大道以东', units: '' },
-  { name: '幸福家园', district: '长沙县', lat: 28.260, lng: 113.072, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
-  { name: '时代星城', district: '长沙县', lat: 28.265, lng: 113.078, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
-  { name: '湘瑞家园', district: '长沙县', lat: 28.250, lng: 113.068, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' },
-  { name: '水渡家园', district: '长沙县', lat: 28.240, lng: 113.060, nonElev: null, elev: null, addr: '长沙县星沙街道', units: '' }
+  { name: '湘绣苑', district: '长沙县', lat: 28.240, lng: 113.072, nonElev: 4, elev: null, addr: '长沙县湘龙街道滨湖西路12号（近万家丽北路）', units: '1516套' },
+  { name: '盛地领航城', district: '长沙县', lat: 28.220, lng: 113.200, nonElev: 6, elev: null, addr: '长沙县空港城（黄花镇）大元路89号', units: '' },
+  { name: '紫华郡', district: '长沙县', lat: 28.250, lng: 113.125, nonElev: 6, elev: null, addr: '长沙县远大三路388号（近蓝思科技）', units: '' },
+  { name: '英萃园员工小区', district: '长沙县', lat: 28.200, lng: 113.160, nonElev: null, elev: null, addr: '长沙经开区漓湘东路266号（长株高速以东）', units: '一期2198套+二期3640套', rentMode: 'perRoom' },
+  { name: '板桥公租房', district: '长沙县', lat: 28.220, lng: 113.135, nonElev: null, elev: null, addr: '长沙经开区漓湘西路22号（近蓝思科技）', units: '1408套' },
+  { name: '榔梨公租房', district: '长沙县', lat: 28.230, lng: 113.170, nonElev: null, elev: null, addr: '长沙经开区东十线以西、阳光路以南（近三一职院）', units: '' },
+  { name: '干杉公租房', district: '长沙县', lat: 28.180, lng: 113.230, nonElev: null, elev: null, addr: '长沙经开区干杉镇龙峰大道以东', units: '' },
+  { name: '幸福家园', district: '长沙县', lat: 28.270, lng: 113.120, nonElev: null, elev: null, addr: '长沙县长龙街道开元东路1307号', units: '' },
+  { name: '时代星城', district: '长沙县', lat: 28.218, lng: 113.132, nonElev: null, elev: null, addr: '长沙经开区漓湘西路25号（近板桥公租房）', units: '' },
+  { name: '湘瑞家园', district: '长沙县', lat: 28.245, lng: 113.078, nonElev: null, elev: null, addr: '长沙县湘龙街道（近湘龙家园、机电职院）', units: '' },
+  { name: '水渡家园', district: '长沙县', lat: 28.250, lng: 113.088, nonElev: null, elev: null, addr: '长沙县湘龙街道（近湘绣苑）', units: '' }
 ];
 
 communities.forEach(function(c) {
@@ -257,7 +257,7 @@ var districtLabels = [
   { name: '芙蓉区', lat: 28.17, lng: 113.06, color: '#f39c12' },
   { name: '天心区', lat: 28.10, lng: 112.98, color: '#8e44ad' },
   { name: '雨花区', lat: 28.13, lng: 113.05, color: '#e74c3c' },
-  { name: '长沙县', lat: 28.27, lng: 113.10, color: '#16a085' }
+  { name: '长沙县', lat: 28.25, lng: 113.15, color: '#16a085' }
 ];
 
 districtLabels.forEach(function(d) {
