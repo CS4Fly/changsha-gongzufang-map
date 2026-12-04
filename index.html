@@ -71,6 +71,15 @@
   }
   .popup-nav:active { background: #1a5276; }
 
+  /* ===== Loading Spinner ===== */
+  .loading-spinner {
+    display: inline-block; width: 12px; height: 12px;
+    border: 2px solid #ccc; border-top-color: #2980b9;
+    border-radius: 50%; animation: spin 0.8s linear infinite;
+    margin-right: 4px; vertical-align: middle;
+  }
+  @keyframes spin { to { transform: rotate(360deg); } }
+
   /* ===== Responsive ===== */
   @media (max-width: 768px) {
     #header { padding: 10px 12px; }
@@ -128,26 +137,68 @@ var map = L.map('map', {
   attributionControl: true
 }).setView([28.22, 113.05], 11);
 
-// 高德地图瓦片 - 备用源
+// ===== 多源底图自动切换 =====
+// 加载状态指示
+var mapStatus = L.control({ position: 'topleft' });
+mapStatus.onAdd = function() {
+  this._div = L.DomUtil.create('div', 'map-status');
+  this._div.innerHTML = '<span class="loading-spinner"></span> 加载底图中…';
+  this._div.style.cssText = 'background:rgba(255,255,255,0.9);padding:6px 12px;border-radius:6px;font-size:12px;box-shadow:0 1px 4px rgba(0,0,0,0.15);';
+  return this._div;
+};
+mapStatus.addTo(map);
+
+var tilesLoaded = false;
+
+// 源1: 高德（中文标注，国内首选）
 var gaodeLayer = L.tileLayer('https://webrd0{s}.is.autonavi.com/appmaptile?lang=zh_cn&size=1&scale=1&style=8&x={x}&y={y}&z={z}', {
   subdomains: ['1', '2', '3', '4'],
   attribution: '&copy; 高德地图',
   maxZoom: 18
 });
 
-// 天地图瓦片（国内更稳定）
+// 源2: CartoDB Voyager（全球CDN，兜底）
+var cartoLayer = L.tileLayer('https://{s}.basemaps.cartocdn.com/rastertiles/voyager/{z}/{x}/{y}{r}.png', {
+  subdomains: 'abcd',
+  attribution: '&copy; OpenStreetMap &copy; CARTO',
+  maxZoom: 18
+});
+
+// 源3: 天地图（中文标注，备选）
 var tiandituLayer = L.tileLayer('https://t{s}.tianditu.gov.cn/DataServer?T=vec_w&x={x}&y={y}&l={z}&tk=174705aebfe28b61d1aec42b1a313c5b', {
   subdomains: ['0', '1', '2', '3', '4', '5', '6', '7'],
   attribution: '&copy; 天地图',
   maxZoom: 18
 });
 
-// 先加载天地图，失败则切换高德
-tiandituLayer.addTo(map);
-tiandituLayer.on('tileerror', function() {
-  map.removeLayer(tiandituLayer);
-  gaodeLayer.addTo(map);
-});
+var currentLayer = null;
+
+function tryLayer(layer, name) {
+  currentLayer = layer;
+  layer.addTo(map);
+  layer.once('tileload', function() {
+    if (!tilesLoaded) {
+      tilesLoaded = true;
+      mapStatus._div.innerHTML = '底图：' + name;
+    }
+  });
+}
+
+// 先加载高德，5秒后如果没有瓦片加载成功则切换
+tryLayer(gaodeLayer, '高德地图');
+setTimeout(function() {
+  if (!tilesLoaded) {
+    map.removeLayer(gaodeLayer);
+    tryLayer(cartoLayer, 'CartoDB');
+    // 再等5秒
+    setTimeout(function() {
+      if (!tilesLoaded) {
+        map.removeLayer(cartoLayer);
+        tryLayer(tiandituLayer, '天地图');
+      }
+    }, 5000);
+  }
+}, 5000);
 
 // 缩放控件
 var zoomControl = L.control.zoom({ position: 'bottomright' });
